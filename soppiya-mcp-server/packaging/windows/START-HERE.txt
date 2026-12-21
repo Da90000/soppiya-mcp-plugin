@@ -1,0 +1,36 @@
+SOPPIYA STORE CONNECT  |  WINDOWS
+
+Connect to your private ChatGPT plugin
+
+1. Open your private Soppiya Store Connect page in the same account as the plugin. Keep it open.
+2. Extract the whole ZIP and run Connect.cmd. Choose 2 for a Soppiya email and password without a security code, 3 if you also have a security code, or 1 if you already have a store token.
+   Using Continue with Google? Choose G for help opening https://accounts.soppiya.com/. The browser session cannot connect the helper directly. To use email sign-in, set a separate Soppiya password under Security if available, then test Continue with email on Soppiya. Never type your Google password into this helper.
+3. Choose your store by number and verify its name and store ID. If you have more stores, N shows the next page. For ChatGPT only, choose 2 at the second menu. Type COPY only if you want the store token on your clipboard for 30 seconds.
+4. Paste the token only into the private connection page. Select Review store and permissions. Verify the store and approve only the areas you want. Never paste a token or password into an AI conversation. A store token may have more rights than the read-only plugin uses. Other programs can read the clipboard.
+5. In a new ChatGPT chat select Soppiya Store Connect and ask "Which store is connected? How many products do I have and which theme is published?"
+
+The plugin is private. A different account must have access to both the plugin and its Site or its own installation. The hosted link lasts up to seven days. Disconnect using the same private page. To revoke the underlying token contact Soppiya or use your account controls.
+
+If the helper receives a single character, the next password prompt is still hidden. Type your full Soppiya password manually or press Enter to cancel. No request is made until the prompt is complete.
+
+The helper confirms sign-in when the store list loads. Account cookies last only for this run. It verifies your selected store separately using the store token alone.
+
+If the helper stops, share only the bracketed codes. SIGN_IN means sign-in failed before the store list. INPUT is a local entry issue. CREDENTIALS indicates a rejected email and password. GRAPH means the cause was unclear. STORE_LIST means store access is unconfirmed. MISSING means Graph did not find authorization. INVALID means Graph rejected the supplied token. STORE_ACCESS or VERIFY_STORE indicates a problem accessing the selected store. Never share a password, security code or token.
+
+Optional local desktop use
+
+Windows 0.4.0 | Product SEO and structured product metadata
+
+Launch.ps1 -ProductMetadata enables six extra tools only for an installation and store already configured for local chat approval. Default launch remains read-only. Start with get_store_context and get_product_metadata. Use preview_create_metaobject, preview_create_metafield, preview_create_metaobject_entry or preview_link_product_metafields, then apply_product_metadata once with the returned previewId, confirmed and confirmedInChat set to true for an explicit user command. Check the saved result. Never repeat an uncertain write without inspecting the store first. Public definitions can expose values to the storefront.
+
+Check approvalMode in get_product_seo_access. The Windows review instructions below apply by default. If the verified store has chat approval configured on this PC, prepare edits internally and save only on the user's explicit command. Ask in chat if permission or the target is unclear. In chat mode both apply tools require previewId, confirmed=true and confirmedInChat=true. Use only trusted clients. Rename %LOCALAPPDATA%\Soppiya\MCP\chat-approval.json and restart the connector to restore Windows review.
+
+The normal Launch.ps1 command stays read-only. To use SEO tools with your current saved connection, add -ProductSeo after Launch.ps1 in the local MCP client and start a new session. Use PowerShell 7 on an interactive Windows desktop. No sign-in change is required.
+
+Check get_store_context and get_product_seo_access. Preview one SEO title or meta description with preview_product_seo. Review both values before asking to save. Only the latest preview in this session works for five minutes. apply_product_seo opens a Windows dialog showing the exact store, product and changes. Save product SEO writes immediately, even for active products. Cancel stops the request. If verification fails, inspect the product in Admin before retrying.
+
+Choose 1 at the second menu for a desktop-only connection. Windows encrypts one store token for your Windows profile. No ChatGPT cloud access is granted by this action. Launch.ps1 starts the local MCP process for desktop clients with Node.js 24.14+ and PowerShell 7. Stop running clients and run Disconnect.ps1 to clear the stored desktop connection.
+
+The included build is unsigned. Review the scripts before use. If script execution is restricted by your device, ask your administrator about running a reviewed and signed copy. The helper does not change execution policies.
+Optional Admin form test: requestFormat admin resubmits the selected product's current form values with the SEO edit. Avoid concurrent edits. The connector checks for other field changes before and after saving. Omit requestFormat for the default minimal update.
+Use Launch.ps1 -ProductCopy to review a product name, full plain text description, SEO title and meta description together. Use preview_product_copy then apply_product_copy. Verify the product and all four values in Windows before clicking Save all four fields.

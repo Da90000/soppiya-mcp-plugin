@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "soppiya-store-connect",
+  "version": "0.4.0",
+  "description": "Read your selected Soppiya store through a local Windows MCP process. Includes products, inventory, orders, media and themes.",
+  "author": {
+    "name": "Store Connect project"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Soppiya Store Connect",
+        "shortDescription": "Read your Soppiya store",
+        "longDescription": "Read the store selected on this Windows computer. The default configuration is read-only. Launch.ps1 -ProductSeo also supports previewing and confirming SEO metadata changes on Windows.",
+        "category": "Business & Operations",
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg",
+        "defaultPrompt": [
+          "Which store is connected?",
+          "List my first five active products.",
+          "Which theme is published?"
+        ]
+      }
+    }
+  }
+}

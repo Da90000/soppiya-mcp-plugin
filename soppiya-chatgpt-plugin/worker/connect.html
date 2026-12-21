@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Soppiya Store Connect</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 50% 8%,#eee8ff,transparent 65%),#faf9fd;color:#201934;font:1rem/1.52 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{width:min(100% - 32px,552px);margin:auto;padding:clamp(24px,7vh,84px) 0 36px}
+.brand,.stamp,.mark,.actions,summary,.choice{display:flex;align-items:center}
+.brand{gap:10px;margin:0 4px 24px;font-weight:740;font-size:1.25rem;letter-spacing:-.04em}
+.mark{background:#5725bf;border-radius:11px;width:37px;height:37px;color:white;justify-content:center;box-shadow:inset 0 1px 2px #ffffff69}
+svg{flex:none;width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mark svg{width:25px;height:25px}
+.stamp{margin-left:auto;color:#51318d;font-weight:600;font-size:.875rem;letter-spacing:0;gap:6px}
+.stamp svg{width:17px}
+article{background:white;border:1px solid #e4dff1;border-radius:22px;padding:clamp(20px,5vw,36px);box-shadow:0 14px 50px #37166a0c,0 4px 8px #27124f05}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.55rem,6vw,2rem);line-height:1.16;letter-spacing:-.046em}
+h2{font-size:1.15rem;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere}
+p{color:#5c566b;margin-top:10px}
+section{margin-top:24px}
+label,legend,summary{font-size:.94rem;font-weight:650}
+button,input{font:inherit}
+input[type=password]{width:100%;border:1px solid #bab3cd;border-radius:10px;padding:12px 14px;color:#27134d;margin-top:7px;min-height:50px}
+input::placeholder{color:#756f80}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#5725bf}
+:focus-visible{outline:3px solid #9c74fb;outline-offset:3px}
+.hint,footer,details,small{font-size:.875rem}
+.hint{margin-top:7px}
+details{margin-top:18px;color:#4e4263;border-radius:12px;background:#f7f4ff}
+summary{color:#5226ad;padding:13px 15px;gap:10px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span{margin-left:auto;font-size:1.125rem}
+summary span:before{content:"+"}
+details[open] summary span:before{content:"−"}
+details div{padding:0 15px 15px}
+button{cursor:pointer;background:#5725bf;color:white;font-weight:650;border:1px solid transparent;border-radius:11px;min-height:48px;padding:10px 16px}
+button:hover{background:#441994}
+button:disabled{opacity:.65;cursor:wait}
+.secondary{background:white;color:#3f3550;border-color:#dcd6e6}
+.secondary:hover{background:#f8f6fc}
+#disconnect{color:#a32a3c;border-color:#edc8d0}
+.actions{gap:10px;flex-wrap:wrap;margin-top:22px}
+.actions button:last-child{flex:1}
+footer{color:#655e74;margin:20px 10px;text-align:center}
+.store{border-left:3px solid #6a34de;padding-left:12px;margin-bottom:20px}
+small{display:block;color:#67577d;margin-bottom:4px}
+#error{color:#992032;background:#fff3f4;border-radius:10px;padding:12px;margin:18px 0 0;overflow-wrap:anywhere}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+legend{padding:0;margin-bottom:8px}
+.choice{gap:12px;padding:11px 0;border-bottom:1px solid #eeebf3;font-weight:500;cursor:pointer}
+.choice small{margin:0 0 0 auto}
+ul{padding-left:20px;color:#47375f}
+li{margin:6px 0}
+#allowed{overflow-wrap:anywhere}
+#expiry{color:#514378}
+@media(max-width:380px){.actions{display:grid;grid-template-columns:1fr}.stamp{font-size:.81rem}summary{font-size:.88rem}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1.4 12a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2L5 7Zm3.5 1V6a3.5 3.5 0 0 1 7 0v2M8.5 13a3.6 3.6 0 0 0 7 0"/></svg></span>Soppiya
+<span class="stamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 8.3 8 11 4.6-2.7 8-6 8-11V5Z"/><path d="m8 12 3 3 5-6"/></svg>Read-only</span></header>
+<article>
+<h1>Soppiya Store Connect</h1>
+<p id="intro" role="status">Checking your connection…</p>
+<div id="error" role="alert" hidden></div>
+<button type="button" id="retry" class="secondary" style="margin-top:16px" hidden>Check again</button>
+<section id="entry" hidden>
+<form id="verify" autocomplete="off" method="post">
+<label for="token">Store authorization token</label>
+<input type="password" id="token" required maxlength="16384" placeholder="Paste your Soppiya Graph store token" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="safety">
+<p class="hint" id="safety">Use a dedicated read-only token if available. Your token goes to this private service for verification with Soppiya. Never paste it into chat or enter your account password here.</p>
+<details>
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>Get a token on Windows<span aria-hidden="true"></span></summary>
+<div>Run <strong>Connect.cmd</strong> from the Soppiya package. Choose your store and the clipboard option. Wait for confirmation that the token was copied, then paste it in the field above. Clear your clipboard after pasting.</div>
+</details>
+<div class="actions"><button type="submit">Review store and permissions</button></div>
+</form>
+</section>
+<section id="review" hidden>
+<div class="store"><small>Selected store</small><h2 id="name" tabindex="-1"></h2></div>
+<fieldset><legend>What can ChatGPT read?</legend><div id="permissions"></div></fieldset>
+<p class="hint">Choose only the areas you want to share. Include Products to verify collection membership. Some collections may be omitted if Soppiya returns no store ID.</p>
+<p class="hint">Connecting stores your token encrypted for up to seven days of access. A token can have wider permissions than this plugin. Disconnect here to delete the saved connection. Revoke the token separately at Soppiya.</p>
+<div class="actions"><button type="button" class="secondary" id="back">Back</button><button type="button" id="connect">Connect store</button></div>
+</section>
+<section id="connected" hidden>
+<div class="store"><small>Connected store</small><h2 id="current" tabindex="-1"></h2><p id="expiry" class="hint"></p></div>
+<h2>Shared with ChatGPT</h2><p id="allowed"></p>
+<h2 style="margin-top:24px">Try asking in ChatGPT</h2>
+<ul id="prompts"></ul>
+<div class="actions"><button type="button" id="disconnect" class="secondary">Disconnect store</button></div>
+</section>
+<noscript>Enable JavaScript to manage the connection.</noscript>
+</article>
+<footer>Each ChatGPT user connects separately for up to 7 days or until the token expires, whichever comes first. This plugin cannot change your store or read payment details or addresses.</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const labels=new Map([
+ ['store.read','Store identity'],['products.read','Products and prices'],['inventory.read','Inventory'],
+ ['themes.read','Themes and unpublished code'],['orders.read','Order and shipment summaries'],
+ ['media.read','Media details'],['collections.read','Collections']
+]);
+const scopes=data=>[...labels.keys()].filter(k=>k==='store.read'||data.scopes?.includes(k));
+let selected=null, busy=false;
+function view(id,text){
+ for(const area of ['entry','review','connected']) $(area).hidden=id!==area;
+ $('intro').textContent=text;
+}
+function clear(){
+ $('token').value='';
+ selected=null;
+ $('permissions').replaceChildren();
+ $('name').textContent='';
+}
+function entry(){
+ clear();
+ view('entry','Link one store to ChatGPT. Review the store and choose what to share before you connect.');
+}
+function display(data){
+ clear();
+ if(!data.connected)return entry();
+ view('connected','Your store is ready. Use the Soppiya plugin in ChatGPT to ask about your store.');
+ $('current').textContent=data.name;
+ $('expiry').textContent=data.expiresAt?'Expires '+new Date(data.expiresAt).toLocaleString():'';
+ const granted=scopes(data);
+ $('allowed').textContent=granted.map(k=>labels.get(k)).join(' · ');
+ const prompts=['Which Soppiya store am I connected to?'];
+ if(granted.includes('products.read'))prompts.push('Show me five active products.');
+ if(granted.includes('themes.read'))prompts.push('Which theme is published?');
+ if(granted.includes('orders.read'))prompts.push('Summarize my most recent orders.');
+ $('prompts').replaceChildren(...prompts.map(p=>{
+   const item=document.createElement('li'); item.textContent=p;return item;
+ }));
+ $('current').focus();
+}
+async function run(path,payload,done){
+ if(busy)return;
+ busy=true;
+ $('error').hidden=true;
+ $('retry').hidden=true;
+ const controls=document.querySelectorAll('button,input:not(:disabled)');
+ controls.forEach(c=>c.disabled=true);
+ try{
+   const res=await fetch('/api/'+path,{
+     mode:'same-origin',credentials:'same-origin',cache:'no-store',redirect:'error',
+     signal:AbortSignal.timeout(20000),
+     ...(payload?{method:'POST',headers:{'Content-Type':'application/json','X-Store-Action':'confirm'},body:JSON.stringify(payload)}:{})
+   });
+   const data=await res.json();
+   if(!res.ok||data.error){
+     $('error').textContent=data.error||'Please check your connection and try again.';
+     $('error').hidden=false;
+     if(path==='status')$('retry').hidden=false;
+     return;
+   }
+   done(data);
+ }catch{
+   clear();
+   view('','Connection status unavailable.');
+   $('error').textContent='We could not confirm the result. Check your connection before trying again.';
+   $('error').hidden=false;
+   $('retry').hidden=false;
+ }finally{
+   controls.forEach(c=>c.disabled=false);
+   busy=false;
+ }
+}
+$('verify').onsubmit=e=>{
+ e.preventDefault();
+ const token=$('token').value.trim();
+ $('token').value='';
+ if(!token)return;
+ run('verify',{token},data=>{
+   selected={token,id:data.id};
+   view('review','Confirm that this is your store and select the access you want to grant.');
+   $('name').textContent=data.name;
+   $('permissions').replaceChildren(...scopes(data).map(k=>{
+     const row=document.createElement('label'),box=document.createElement('input');
+     row.className='choice';box.type='checkbox';box.value=k;
+     row.append(box,labels.get(k));
+     if(k==='store.read'){
+       box.checked=box.disabled=true;
+       const status=document.createElement('small');status.textContent='Required';row.append(status);
+     }
+     return row;
+   }));
+   $('name').focus();
+ });
+};
+$('back').onclick=()=>{$('error').hidden=true;entry();$('token').focus()};
+$('connect').onclick=()=>{
+ if(!selected)return;
+ const scopes=Array.from($('permissions').querySelectorAll('input:checked'),box=>box.value);
+ run('connect',{...selected,scopes},display);
+};
+$('disconnect').onclick=()=>run('disconnect',{},display);
+$('retry').onclick=()=>run('status',null,display);
+window.addEventListener('pagehide',clear);
+window.addEventListener('pageshow',e=>{if(e.persisted)$('retry').click()});
+$('retry').click();
+})();
+</script>
+</body>
+</html>

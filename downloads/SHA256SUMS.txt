@@ -1,0 +1,3 @@
+a0c6edfe91b4776542751180cf01b999d693259a4ad2310c3185c84ead87c26e  Soppiya-Windows.zip
+0a398ea893313c301d5acd30d0c09fbe88e73b593c50cfc0f448ee1f65b97e80  Soppiya-Desktop-Plugin.zip
+b0ecc9d1cc675b614086b6663db1c193aec99a9464a1043d69f3f2f4410ee7ae  Soppiya-Store-Connect.mcpb

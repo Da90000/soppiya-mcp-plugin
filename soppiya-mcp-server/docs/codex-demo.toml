@@ -1,0 +1,9 @@
+# Local development only. Requires the server running on port 4317.
+[mcp_servers.soppiya_demo]
+url = "http://127.0.0.1:4317/mcp"
+scopes = ["store.read", "products.read", "products.draft", "products.change.request", "inventory.read", "inventory.change.request", "orders.read", "orders.change.request", "collections.read", "themes.read", "themes.draft", "themes.code.write", "themes.publish.request", "media.read", "media.draft", "offline_access"]
+
+[mcp_servers.soppiya_demo.oauth]
+client_id = "soppiya-local"
+callback_url = "http://127.0.0.1:4318/callback"
+callback_port = 4318
