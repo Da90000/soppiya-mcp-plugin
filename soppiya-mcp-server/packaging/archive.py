@@ -25,7 +25,7 @@ def pack(file,items):
 def files(directory,paths):
     return {p:(directory/p).read_bytes() for p in paths}
 if '--windows-only' in sys.argv:
-    pack('Soppiya-Windows-0.4.0.zip',files(root/'windows-stage',windows+['server.mjs','NOTICE.txt']))
+    pack('Soppiya-Windows-0.5.0.zip',files(root/'windows-stage',windows+['server.mjs','NOTICE.txt']))
     sys.exit(0)
 for f in ['plugin.json','mcp.json']:
     assert json.loads((desktop/f).read_text())['$schema'].startswith('https://agent-plugins.org/schemas/1.0.0/')
@@ -45,11 +45,11 @@ def include(directory,group,paths):
 include(Path('.'),'soppiya-mcp-server',['Dockerfile','.dockerignore','.env.example','README.md','package.json','package-lock.json','tsconfig.json','.gitignore','AGENTS.md'])
 for d in ['src','admin','docs','packaging','tests','scripts']:
     include(Path('.'),'soppiya-mcp-server',[f.as_posix() for f in Path(d).rglob('*') if f.is_file() and f.suffix in ['.ts','.tsx','.js','.mjs','.json','.md','.toml','.svg','.html','.css','.ps1','.cmd','.txt','.py']])
-include(web,'soppiya-chatgpt-plugin',['package.json','package-lock.json','README.md','scripts/build.mjs','scripts/validate-artifact.mjs','worker/connect.html','worker/index.js','worker/links.js','worker/vendor/direct.ts','worker/vendor/graph.ts','tests/cloud.test.mjs','drizzle/0000_connections.sql'])
+include(web,'soppiya-chatgpt-plugin',['package.json','package-lock.json','README.md','scripts/build.mjs','scripts/validate-artifact.mjs','worker/connect.html','worker/index.js','worker/links.js','worker/vendor/direct.ts','worker/vendor/graph.ts','worker/vendor/sales.ts','tests/cloud.test.mjs','drizzle/0000_connections.sql'])
 include(web,'soppiya-chatgpt-plugin',['.openai/hosting.example.json','.gitignore'])
 include(Path('../Soppiya Graph'),'Soppiya Graph',['01-source-snapshots/2026-10-05/schema-introspection.json'])
 include(Path('.'),'soppiya-mcp-server',['docs/screenshots/dashboard.png','docs/screenshots/mobile.png'])
-for name in ['graph.ts','direct.ts']:
+for name in ['graph.ts','direct.ts','sales.ts']:
     assert (web/'worker/vendor'/name).read_bytes()==Path('src',name).read_bytes()
 assert not (web/'worker/vendor'/'desktop.ts').exists()
 sources['START-HERE.md']=Path('docs/plugin-installation.md').read_bytes()

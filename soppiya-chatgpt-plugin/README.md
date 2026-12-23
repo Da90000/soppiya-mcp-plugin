@@ -1,6 +1,8 @@
 # Soppiya Store Connect
 
-Private ChatGPT Sites MCP plugin with 16 read-only Soppiya Graph tools. Each ChatGPT user chooses a single store and scopes on the connection page. A store token must be obtained outside chat. Never submit an account password here.
+Private ChatGPT Sites MCP plugin with 17 read-only Soppiya Graph tools. Each ChatGPT user chooses a single store and scopes on the connection page. A store token must be obtained outside chat. Never submit an account password here.
+
+Version 0.3.0 adds `get_product_sales_report`. Grant both order and product reads to compare leaders by units ordered across a date range and on a weekday. For example, try “Which products lead overall and on Mondays in Asia/Dhaka?” The report excludes cancellations and includes unpaid orders by default. Values are grouped by currency. Updating the source requires a separate private Site deployment for hosted users.
 
 The Worker accepts authenticated Sites identity headers only on the Sites deployment. Do not directly expose its underlying worker outside a trusted authenticated gateway. The Site must stay private. A public integration needs Soppiya-issued OAuth and permission approvals.
 

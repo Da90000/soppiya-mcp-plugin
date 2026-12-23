@@ -1,4 +1,12 @@
 import { z } from "zod";
+import {
+  calendar,
+  salesFields,
+  salesFilters,
+  salesInput,
+  salesLine,
+  SalesReport,
+} from "./sales.js";
 
 // Supported Graph requests are compiled into this module. Only variables come from the caller.
 const endpoint = "https://graph.soppiya.com/";
@@ -41,6 +49,8 @@ const ops = {
     "query Inventory($first:Int!,$after:ID,$filters:InventoryFilterKeys){ inventories(first:$first,after:$after,filterKeys:$filters){edges{node{_id store{_id} variant{_id store{_id}} product{_id store{_id}} location{_id name store{_id}} available}} pageInfo{hasNextPage endCursor}}}",
   orders:
     "query Orders($first:Int!,$after:ID,$filters:OrderFilterKeys){orders(first:$first,after:$after,filterKeys:$filters){edges{node{_id store{_id} serial_id status total currency{iso_4217_code} createdAt fulfillment_status}} pageInfo{hasNextPage endCursor}}}",
+  productSales:
+    "query ProductSales($first:Int!,$after:ID,$filters:OrderFilterKeys){store{_id timezone{name}} orders(first:$first,after:$after,sortKey:_id,filterKeys:$filters){totalCount edges{node{_id store{_id} status createdAt total currency{iso_4217_code} line_items{product{_id title store{_id}} product_title quantity line_total}}} pageInfo{hasNextPage endCursor}}}",
   order:
     "query OrderSummary($id:ID!){order(cursor:$id){_id store{_id} serial_id status total currency{iso_4217_code} createdAt fulfillment_status}}",
   shipments:
@@ -130,6 +140,28 @@ const theme = z.object({
   files: z.array(z.string().max(256)).max(5000).nullish(),
 });
 const info = z.object({ hasNextPage: z.boolean(), endCursor: after.nullish() });
+const salesPage = z.object({
+  store: z.object({ _id: id, timezone: z.object({ name: plain }).nullable() }),
+  orders: z.object({
+    totalCount: z.int().nonnegative(),
+    edges: z
+      .array(
+        z.object({
+          node: z.object({
+            ...owned,
+            ...salesFields,
+            line_items: z.array(
+              salesLine.extend({
+                product: reference.extend({ title: plain }).nullable(),
+              }),
+            ),
+          }),
+        }),
+      )
+      .max(50),
+    pageInfo: info,
+  }),
+});
 const envelope = z.object({
   data: z.record(z.string(), z.unknown()),
   errors: z.array(z.unknown()).nullish(),
@@ -148,6 +180,14 @@ function readTool<S extends z.ZodObject>(
     input: input as z.ZodObject,
     write: false as const,
   };
+}
+
+// Use the same scope set for discovery, OAuth challenges and execution.
+export function toolScopes(tool: { name: string; scope: string }) {
+  return tool.name === "get_collection_products" ||
+    tool.name === "get_product_sales_report"
+    ? [tool.scope, "products.read"]
+    : [tool.scope];
 }
 
 export const graphTools = [
@@ -209,6 +249,12 @@ export const graphTools = [
         .optional(),
       since: z.iso.datetime({ offset: true }).optional(),
     }),
+  ),
+  readTool(
+    "get_product_sales_report",
+    "Rank products by units ordered across all available orders or a local date range. Add weekday to compare, e.g. all Mondays. For a single day set both dates. Excludes cancellations, includes unpaid orders. Reports order and line values by currency. Requires order and product reads.",
+    "orders.read",
+    salesInput,
   ),
   readTool(
     "get_order",
@@ -370,6 +416,79 @@ export class GraphReader {
     return { store, whoami };
   }
 
+  private async productSales(input: z.infer<typeof salesInput>) {
+    const { startDate, endDate, timeZone } = input;
+    if (
+      (startDate && endDate && startDate > endDate) ||
+      (timeZone && !calendar(timeZone))
+    )
+      throw new GraphError(
+        "INVALID_INPUT",
+        "Check the reporting dates and IANA time zone.",
+      );
+    const filters = salesFilters(input);
+    const seen = new Set<string>();
+    const cursors = new Set<string>();
+    let cursor: string | undefined;
+    let expected: number | undefined;
+    let zone: string | undefined;
+    let report: SalesReport | undefined;
+    const deadline = Date.now() + 30_000;
+    const tooLarge = () =>
+      new GraphError(
+        "REPORT_LIMIT",
+        "Report limit reached. Use a shorter date range. No partial ranking was returned.",
+      );
+    for (let pageNumber = 0; pageNumber < 100; pageNumber++) {
+      if (Date.now() > deadline) throw tooLarge();
+      const { store, orders } = salesPage.parse(
+        await this.query("productSales", {
+          first: 50,
+          after: cursor,
+          filters,
+        }),
+      );
+      allow(store._id === this.storeId);
+      const currentZone = timeZone ?? store.timezone?.name;
+      if (!report) {
+        const local = currentZone && calendar(currentZone);
+        if (!local)
+          throw new GraphError(
+            "REPORT_ZONE",
+            "Specify a valid IANA timeZone for this store.",
+          );
+        zone = currentZone;
+        expected = orders.totalCount;
+        if (expected > 5000) throw tooLarge();
+        report = new SalesReport(input, local);
+      }
+      if (currentZone !== zone || orders.totalCount !== expected) invalid();
+      for (const { node } of orders.edges) {
+        this.own(node);
+        if (seen.has(node._id)) invalid();
+        seen.add(node._id);
+        for (const line of node.line_items)
+          if (line.product) this.own(line.product);
+        report.add(node);
+      }
+      const { hasNextPage, endCursor } = orders.pageInfo;
+      if (!hasNextPage) {
+        if (seen.size !== expected) invalid();
+        return report.result();
+      }
+      if (
+        !endCursor ||
+        cursors.has(endCursor) ||
+        !orders.edges.length ||
+        seen.size >= expected
+      )
+        invalid();
+      cursor = endCursor;
+      cursors.add(cursor);
+    }
+    throw tooLarge();
+  }
+
   async run(name: string, raw: unknown): Promise<unknown> {
     const tool = graphTools.find((t) => t.name === name);
     if (!tool)
@@ -406,9 +525,7 @@ export class GraphReader {
       const requiredScopes =
         name === "get_store_context" && this.options.identityOnlyStoreContext
           ? []
-          : name === "get_collection_products"
-            ? [tool.scope, "products.read"]
-            : [tool.scope];
+          : toolScopes(tool);
       for (const scope of requiredScopes) {
         const required = this.requiredPermissions[scope];
         allow(required && whoami.permissions?.includes(required));
@@ -594,6 +711,10 @@ export class GraphReader {
           });
           return list(r.orders, order, orderView);
         }
+        case "get_product_sales_report":
+          return await this.productSales(
+            parsed.data as z.infer<typeof salesInput>,
+          );
         case "get_order":
           return orderView(
             this.own(

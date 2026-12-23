@@ -44,6 +44,7 @@ Every invocation first checks the selected store against both `whoami.store._id`
 | `products.read` | `list_products`, `search_products`, `get_product`, `list_variants`, `list_prices` | `products`, `product`, `variants`, `marketVariants` |
 | `inventory.read` | `list_inventory` | `inventories` |
 | `orders.read` | `list_orders`, `get_order`, `list_shipments` | `orders`, `order`, `orderFulfillments` |
+| `orders.read` and `products.read` | `get_product_sales_report` | `store.timezone`, `orders`, `line_items.product` |
 | `collections.read` | `list_collections`, `get_collection_products` | `collections`, `collection.products` |
 | `themes.read` | `list_themes`, `get_theme`, `read_theme_file` | `themes`, `theme`, `themeFile` |
 | `media.read` | `list_media` | `medias` |
@@ -54,8 +55,30 @@ Every invocation first checks the selected store against both `whoami.store._id`
 - A file must be listed on the selected unpublished theme. Supported paths are Liquid files under `sections`, `blocks` or `snippets` and JSON files under `templates`. The adapter checks the parent again alongside the file and rejects changes to publication state or timestamp. The timestamp is a read consistency check, insufficient for conditional writes.
 - The adapter discards partial Graph responses and suppresses raw upstream errors. There are no Graph mutations in this service.
 
+## Product sales report
+
+The report needs both order and product read grants. A direct connection needs `read_order` and `read_product`. The connector reads one store and returns aggregates. It excludes customer data, payment information, order IDs and individual line items from the result.
+
+```json
+{
+  "name": "get_product_sales_report",
+  "arguments": {
+    "weekday": "monday",
+    "timeZone": "Asia/Dhaka",
+    "limit": 5
+  }
+}
+```
+
+- `overall` covers all available history unless `startDate` or `endDate` bounds the period. Both bounds are inclusive local dates in YYYY-MM-DD format. Use the same date twice to select a single day. The report uses order creation time in the store's time zone unless you supply an IANA `timeZone`.
+- `weekdaySummary` uses the same period, restricted to the requested weekday. Omit `weekday` for the overall result alone. The default includes pending, confirmed and completed orders. `completedOnly: true` restricts both summaries to completed orders. Cancelled orders are always excluded.
+- Rankings count ordered units across all variants per product ID. Multiple lines for the same product in one order count as one product order. When a product link is null, the connector groups those lines by their recorded title, with a null product ID. Different deleted products sharing that title may be combined.
+- `limit` is 1–50 products per ranking, default 10. Tied products share a rank. `cutoffTied` indicates that a tie crosses the display limit. Summary totals include all matching products.
+- `orderValue` sums recorded order totals. Each product's `lineValue` sums its line totals before order-level adjustments. Each value is rounded to currency minor units before summing. Currencies stay separate. Neither amount measures receipts or deducts returns.
+- The connector checks up to 100 pages of 50 orders. It stops requesting pages after 30 seconds. Date filters include a day of padding on either side to handle local midnights, then filter exactly in the requested time zone. Padding and excluded statuses count toward the scan limit. A `REPORT_LIMIT` response means the caller should request a smaller range. Missing pages, duplicate IDs, inconsistent counts and unverified ownership prevent the report from returning partial rankings.
+
 ## Test evidence and remaining dependencies
 
-Run `npm run build:server` followed by `node --test tests/commerce.test.mjs tests/graph-mode.test.mjs`. The tests intercept the bridge and Graph using synthetic responses. They cover credential separation, revocation, scope changes, store boundaries, exact changes, stale approvals and pagination. The schema test checks all 15 query documents used by the 16 Graph tools against the 2026-10-05 snapshot in the sibling Soppiya Graph library. It skips when this checkout lacks that separate library.
+Run `npm run build:server` followed by `node --test tests/commerce.test.mjs tests/graph-mode.test.mjs tests/sales.test.mjs`. The tests intercept the bridge and Graph using synthetic responses. They cover credential separation, revocation, scope changes, store boundaries, exact changes, stale approvals, pagination and sales calculations. The schema test checks 16 query documents used by the 17 Graph tools against the 2026-10-05 snapshot in the sibling Soppiya Graph library. It skips when this checkout lacks that separate library.
 
 The snapshot checks field names, arguments and types. A controlled test with two authorized sandbox stores is still needed to establish real delegation, permission names, identity fields, file-path representation, filtering, pagination and denial behavior. Before adding Graph writes, Soppiya must provide conditional revisions, atomic draft isolation, one-time idempotency keys, status reconciliation after timeouts, and verified publication recovery. Demo approvals affect only synthetic records.

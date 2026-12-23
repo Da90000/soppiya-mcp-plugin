@@ -19,7 +19,9 @@ If the helper stops, share only the bracketed codes. SIGN_IN means sign-in faile
 
 Optional local desktop use
 
-Windows 0.4.0 | Product SEO and structured product metadata
+Windows 0.5.0 | Product sales reports, SEO and structured product metadata
+
+With read access to orders and products, try asking "Which products lead by units ordered overall and on Mondays?" The get_product_sales_report tool is available in read-only mode. Specify your time zone when comparing weekdays.
 
 Launch.ps1 -ProductMetadata enables six extra tools only for an installation and store already configured for local chat approval. Default launch remains read-only. Start with get_store_context and get_product_metadata. Use preview_create_metaobject, preview_create_metafield, preview_create_metaobject_entry or preview_link_product_metafields, then apply_product_metadata once with the returned previewId, confirmed and confirmedInChat set to true for an explicit user command. Check the saved result. Never repeat an uncertain write without inspecting the store first. Public definitions can expose values to the storefront.
 

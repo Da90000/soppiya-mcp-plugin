@@ -48,11 +48,12 @@ async function session(t, state) {
   return client;
 }
 
-test("desktop stdio serves only the 16 named Graph reads and checks each invocation", async (t) => {
+test("desktop stdio serves only the 17 named Graph reads and checks each invocation", async (t) => {
   const state = fixture();
   const client = await session(t, state);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 16);
+  assert.equal(tools.length, 17);
+  assert.ok(tools.some((x) => x.name === "get_product_sales_report"));
   assert.deepEqual(
     tools.map((x) => x.name).sort(),
     graphTools.map((x) => x.name).sort(),

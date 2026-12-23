@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "soppiya-store-connect",
-  "version": "0.4.0",
-  "description": "Read your selected Soppiya store through a local Windows MCP process. Includes products, inventory, orders, media and themes.",
+  "version": "0.5.0",
+  "description": "Read your selected Soppiya store through a local Windows MCP process. Includes products, inventory, orders, product sales rankings, media and themes.",
   "author": {
     "name": "Store Connect project"
   },
@@ -17,7 +17,7 @@
         "composerIcon": "./assets/icon.svg",
         "defaultPrompt": [
           "Which store is connected?",
-          "List my first five active products.",
+          "Which products lead by units ordered overall and on Mondays?",
           "Which theme is published?"
         ]
       }

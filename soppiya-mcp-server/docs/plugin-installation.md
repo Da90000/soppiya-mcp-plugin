@@ -52,7 +52,9 @@ To restore the default Windows review, rename the policy file and restart the co
 
 ## Read tools and limits
 
-The default server offers 16 named read tools for store context, catalog, inventory, order summaries, shipments, collections, media and themes. No arbitrary GraphQL tool is exposed. Order summaries exclude contact and payment details. Theme code is limited to permitted paths on unpublished themes. Follow pagination until nextCursor is null. Do not interpret missing permissions as an empty store. Check skippedUnverified in collection responses. Graph can return a null store ID on relationships. Prices require matching product, variant and market owners. A direct collection query may verify an exact product link with additional product permission. Other unverified rows are withheld.
+The default server offers 17 named read tools for store context, catalog, inventory, order summaries, product sales, shipments, collections, media and themes. No arbitrary GraphQL tool is exposed. Order summaries exclude contact and payment details. Theme code is limited to permitted paths on unpublished themes. Follow pagination until nextCursor is null. Do not interpret missing permissions as an empty store. Check skippedUnverified in collection responses. Graph can return a null store ID on relationships. Prices require matching product, variant and market owners. A direct collection query may verify an exact product link with additional product permission. Other unverified rows are withheld.
+
+The [product sales report](graph.md#product-sales-report) requires order and product read access. Try “Show the top five products by units ordered overall and on Mondays in Dhaka time.” The tool follows order pages automatically. If it reaches the scan limit, request a shorter period.
 
 ## Developer handoff
 

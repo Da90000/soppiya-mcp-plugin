@@ -52,7 +52,10 @@ for(const mode of ['read','seo','copy']){
  try {
   await client.connect(transport)
   const {tools}=await client.listTools()
-  assert.equal(tools.length,copy?21:seo?19:16)
+  assert.equal(tools.length,copy?22:seo?20:17)
+  const report=tools.find(t=>t.name==='get_product_sales_report')
+  assert.equal(report?.annotations?.readOnlyHint,true)
+  assert.equal(report?.annotations?.destructiveHint,false)
   assert.deepEqual(tools.filter(t=>!t.annotations?.readOnlyHint).map(t=>t.name).sort(),copy?['apply_product_copy','apply_product_seo']:seo?['apply_product_seo']:[])
  } finally {await client.close()}
 }
@@ -68,7 +71,7 @@ put(mcpb+'/server/server.mjs',server)
 put(mcpb+'/NOTICE.txt',notices.join('\n\n'))
 json(mcpb+'/manifest.json',{
  manifest_version:'0.4',name:meta.name,display_name:'Soppiya Store Connect',version:meta.version,
- description:'Read your selected store through Soppiya Graph. Products, inventory, theme information and order summaries only. No writes.',
+ description:'Read your selected store through Soppiya Graph. Products, inventory, theme information, order summaries and product sales rankings. No writes.',
  author:meta.author,icon:'icon.png',
  server:{type:'node',entry_point:'server/server.mjs',mcp_config:{command:'node',args:['${__dirname}/server/server.mjs'],env:{SOPPIYA_STORE_ID:'${user_config.store_id}',SOPPIYA_STORE_TOKEN:'${user_config.store_token}'}}},
  user_config:{

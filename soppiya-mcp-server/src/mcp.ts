@@ -6,7 +6,7 @@ import { z } from "zod";
 import { active, load, record, type Store } from "./access.js";
 import { available, describeError, invoke } from "./operations.js";
 import { type Access } from "./identity.js";
-import { graphTools } from "./graph.js";
+import { graphTools, toolScopes } from "./graph.js";
 import { now, type Config, requireThat } from "./config.js";
 import type { Database } from "./db.js";
 
@@ -126,10 +126,7 @@ function makeServer(
     },
   );
   for (const t of descriptors) {
-    const scopes =
-      t.name === "get_collection_products"
-        ? [t.scope, "products.read"]
-        : [t.scope];
+    const scopes = toolScopes(t);
     server.registerTool(
       t.name,
       {

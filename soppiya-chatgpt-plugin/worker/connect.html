@@ -107,7 +107,7 @@ li{margin:6px 0}
 const $=id=>document.getElementById(id);
 const labels=new Map([
  ['store.read','Store identity'],['products.read','Products and prices'],['inventory.read','Inventory'],
- ['themes.read','Themes and unpublished code'],['orders.read','Order and shipment summaries'],
+ ['themes.read','Themes and unpublished code'],['orders.read','Order summaries, sales reports and shipments'],
  ['media.read','Media details'],['collections.read','Collections']
 ]);
 const scopes=data=>[...labels.keys()].filter(k=>k==='store.read'||data.scopes?.includes(k));
@@ -138,6 +138,7 @@ function display(data){
  if(granted.includes('products.read'))prompts.push('Show me five active products.');
  if(granted.includes('themes.read'))prompts.push('Which theme is published?');
  if(granted.includes('orders.read'))prompts.push('Summarize my most recent orders.');
+ if(granted.includes('orders.read')&&granted.includes('products.read'))prompts.push('Which products lead by units ordered overall and on Mondays?');
  $('prompts').replaceChildren(...prompts.map(p=>{
    const item=document.createElement('li'); item.textContent=p;return item;
  }));

@@ -1,8 +1,8 @@
 # Soppiya Store Connect
 
-Connect an MCP client to one Soppiya store. The desktop plugin starts with 16 read-only tools for store information, products, inventory, orders, media and themes. Windows users can opt into product metadata, SEO and copy changes.
+Connect an MCP client to one Soppiya store. The desktop plugin starts with 17 read-only tools for store information, products, inventory, orders, sales reports, media and themes. Windows users can opt into product metadata, SEO and copy changes.
 
-## Downloads · Desktop 0.4.0
+## Downloads · Desktop 0.5.0
 
 | Choose a package | Use it with |
 | --- | --- |
@@ -28,6 +28,12 @@ args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", "C:/Tools/Soppiya/L
 
 See [product metadata setup](soppiya-mcp-server/docs/metadata-setup.md) for metaobjects and metafields, or [installation and permissions](soppiya-mcp-server/docs/plugin-installation.md) for other clients, optional write modes and disconnection.
 
+## Find your best sellers
+
+With order and product read access, ask “Which products sold the most overall and on Mondays in Dhaka time?” The new `get_product_sales_report` tool ranks products by units ordered. It excludes cancellations and includes unpaid orders. Ask for completed orders only to narrow the report.
+
+To compare all Mondays, pass `{"weekday":"monday","timeZone":"Asia/Dhaka"}`. To check a single Monday, pass the same local date for `startDate` and `endDate`. The [report guide](soppiya-mcp-server/docs/graph.md#product-sales-report) explains time zones, ties, currency totals and scan limits.
+
 ## Developer setup
 
 Use Git, Node.js 24.14+ on the 24.x line, npm and Python 3.11+. Use Windows with PowerShell 7 for the Windows integration tests.
@@ -48,7 +54,7 @@ cd ..
 python scripts/update-downloads.py
 ```
 
-Run `git pull --ff-only` in an existing checkout to get the latest changes. Keep the shared `graph.ts` and `direct.ts` files in the server and ChatGPT worker in sync. Before publishing an update, run the checks above, rebuild the downloads and commit the source, packages and checksums together. Installed copies need to be updated separately.
+Run `git pull --ff-only` in an existing checkout to get the latest changes. Keep the shared `graph.ts`, `direct.ts` and `sales.ts` files in the server and ChatGPT worker in sync. Before publishing an update, run the checks above, rebuild the downloads and commit the source, packages and checksums together. Installed copies need to be updated separately.
 
 - [MCP server](soppiya-mcp-server/README.md) includes the local server, admin application, tests and packaging scripts.
 - [Private ChatGPT plugin](soppiya-chatgpt-plugin/README.md) provides a separate read-only worker. Hosting requires a private Site, its own secrets and user authorization. Cloning this project does not deploy it.

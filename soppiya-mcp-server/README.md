@@ -4,7 +4,7 @@ An independent implementation of AI Connections for Soppiya. Merchants can try i
 
 ## Connect a real store
 
-See the [ChatGPT, Windows and MCPB setup guide](docs/plugin-installation.md). The private ChatGPT Site and local desktop server use the same 16 read tools. A store is connected separately from installing the plugin. Use your own store token. No passwords, store tokens or live catalog exports are included in the packages.
+See the [ChatGPT, Windows and MCPB setup guide](docs/plugin-installation.md). The private ChatGPT Site and local desktop server use the same 17 read tools, including the [product sales report](docs/graph.md#product-sales-report). A store is connected separately from installing the plugin. Use your own store token. No passwords, store tokens or live catalog exports are included in the packages.
 
 Run `npm run package:desktop` with Node 24 and Python 3 to build the packages under `releases/`. The developer archive includes the sibling soppiya-chatgpt-plugin source. The Windows launcher uses PowerShell and local Windows credential encryption. The MCPB build relies on its host to run Node. These clients are independent of the demo accounts and the production OAuth pilot below.
 
@@ -13,7 +13,7 @@ Run `npm run package:desktop` with Node 24 and Python 3 to build the packages un
 | Mode | Access | What works |
 | --- | --- | --- |
 | Demo (default) | This computer only, two synthetic stores | 33 MCP tools, test OAuth, role assignment, drafts, price and stock proposals, order changes, restricted Canvas tools, browser previews, code review, approval, restore, connection history and revocation |
-| Graph pilot | Separate deployment with Soppiya sign-in and PostgreSQL | 16 allowlisted read tools, a connection dashboard and disconnect flow. Requires the [backend contract](docs/backend-handoff.md). Identity, Graph data and permissions have been exercised with simulated responses. |
+| Graph pilot | Separate deployment with Soppiya sign-in and PostgreSQL | 17 allowlisted read tools, a connection dashboard and disconnect flow. Requires the [backend contract](docs/backend-handoff.md). Identity, Graph data and permissions have been exercised with simulated responses. |
 
 [Desktop screenshot](docs/screenshots/dashboard.png) · [Mobile screenshot](docs/screenshots/mobile.png)
 

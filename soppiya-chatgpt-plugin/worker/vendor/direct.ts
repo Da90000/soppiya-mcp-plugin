@@ -1,4 +1,4 @@
-import { GraphError, GraphReader, graphTools } from "./graph.js";
+import { GraphError, GraphReader, graphTools, toolScopes } from "./graph.js";
 
 // Store context is obtained from the identity query itself. There is no
 // read_store permission on direct tokens. Unknown scopes fail closed.
@@ -49,6 +49,8 @@ export async function runDirect(
       "Only named Graph reads are supported.",
     );
   }
+  if (!productScopeGranted && toolScopes(tool).includes("products.read"))
+    throw new GraphError("FORBIDDEN", "Product read access is required.");
   const permission = directOverrides[tool.name];
   const reader = new GraphReader(
     storeId,

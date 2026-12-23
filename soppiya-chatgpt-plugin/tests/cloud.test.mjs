@@ -14,7 +14,7 @@ function setup(t){
   const statement=db.prepare(sql)
   return {bind(...args){return {first:()=>statement.get(...args),run:()=>statement.run(...args)}}}
  }}}
- const state={permissions:['read_product','read_inventory','read_theme'],calls:0,store:merchant}
+ const state={permissions:['read_product','read_inventory','read_theme'],calls:0,salesCalls:0,store:merchant}
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   assert.equal(url,'https://graph.soppiya.com/')
   assert.equal(options.redirect,'error')
@@ -23,6 +23,18 @@ function setup(t){
   const {query}=JSON.parse(options.body)
   assert.match(query,/^query /)
   const store=state.store
+  if(/^query ProductSales\b/.test(query)){
+   state.salesCalls++
+   const node={
+    _id:'order-1',store,status:'confirmed',total:20,createdAt:'1797842324592',
+    currency:{iso_4217_code:'BDT'},
+    line_items:[{quantity:2,line_total:20,product_title:'Boot',product:{_id:'p1',title:'Boot',store}}]
+   }
+   return Response.json({data:{
+    store:{...store,timezone:{name:'Asia/Dhaka'}},
+    orders:{totalCount:1,edges:[{node}],pageInfo:{hasNextPage:false,endCursor:null}}
+   }})
+  }
   const data=query.includes('whoami')?{store,whoami:{store,type:'USER',permissions:state.permissions,app_permission:'all'}}:
     {products:{edges:[],pageInfo:{hasNextPage:false,endCursor:null}}}
   if(query.includes('Products'))await state.paused?.()
@@ -57,11 +69,42 @@ test('discovery returns public schema only, handles old and new MCP versions and
  assert((await rpc('server/discover',{},'')).supportedVersions.includes('2026-07-28'))
  assert.equal((await rpc('initialize',{protocolVersion:'2025-06-18'})).protocolVersion,'2025-06-18')
  const {tools}=await rpc('tools/list',{},'')
- assert.equal(tools.length,16)
+ assert.equal(tools.length,17)
+ const report=tools.find(item=>item.name==='get_product_sales_report')
+ assert(report.inputSchema.properties.weekday)
  for(const item of tools)assert(item.inputSchema.type==='object'&&item.annotations.readOnlyHint)
  assert.equal((await tool('list_products','')).error.code,'NOT_SIGNED_IN')
  assert.equal((await tool('unknown')).error.code,'UNSUPPORTED_TOOL')
  assert.equal(state.calls,0)
+})
+test('sales reports require both approved scopes and current order and product permissions',async t=>{
+ const {connect,state,tool}=setup(t)
+ const name='get_product_sales_report'
+ state.permissions=['read_order','read_product']
+ for(const scope of ['products.read','orders.read']){
+  assert.equal((await connect(['store.read',scope])).status,200)
+  const before=state.calls
+  assert.equal((await tool(name)).error.code,'SCOPE_DENIED')
+  assert.equal(state.calls,before)
+ }
+ assert.equal((await connect(['store.read','orders.read','products.read'])).status,200)
+ for(const permission of ['read_order','read_product']){
+  state.permissions=[permission]
+  assert.equal((await tool(name)).error.code,'FORBIDDEN')
+ }
+ assert.equal(state.salesCalls,0)
+ state.permissions=['read_order','read_product']
+ const report=await tool(name,'one',{weekday:'monday',limit:5})
+ assert.equal(report.ok,true)
+ assert.equal(state.salesCalls,1)
+ assert.equal(report.result.timeZone,'Asia/Dhaka')
+ const {orders,units,products}=report.result.overall
+ assert.equal(orders,1)
+ assert.equal(units,2)
+ assert.equal(products.length,1)
+ const first=products[0]
+ assert.deepEqual([first.productId,first.title,first.units,first.orders],['p1','Boot',2,1])
+ assert(!JSON.stringify(report).includes('order-1'))
 })
 test('encrypted links isolate visitors, enforce consent, permissions, store binding and disconnect',async t=>{
  const {connect,db,tool,state,send}=setup(t)

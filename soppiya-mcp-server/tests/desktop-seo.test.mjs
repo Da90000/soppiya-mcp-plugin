@@ -156,7 +156,12 @@ async function fixture(t, enableCopy = false, chatApproval) {
 test("SEO is the only opt-in write, preview binds exact changes and readback verifies them", async (t) => {
   const s = await fixture(t);
   const { tools } = await s.client.listTools();
-  assert.equal(tools.length, 19);
+  assert.equal(tools.length, 20);
+  assert.equal(
+    tools.find((x) => x.name === "get_product_sales_report")?.annotations
+      ?.readOnlyHint,
+    true,
+  );
   assert.deepEqual(
     tools.filter((x) => !x.annotations.readOnlyHint).map((x) => x.name),
     ["apply_product_seo"],

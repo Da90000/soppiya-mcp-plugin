@@ -19,7 +19,7 @@ import {
   mediaIds,
   CanvasError,
 } from "./themes.js";
-import { graphTools, GraphError, GraphReader } from "./graph.js";
+import { graphTools, GraphError, GraphReader, toolScopes } from "./graph.js";
 export { desktopOperations } from "./desktop/operations.js";
 
 export const describeError = (e: unknown) => {
@@ -76,10 +76,8 @@ const registry: Tool[] = [
   },
 ];
 export function available(g: Grant, graph: boolean) {
-  return (graph ? graphTools : registry).filter(
-    (t) =>
-      has(g.scopes, t.scope) &&
-      (t.name !== "get_collection_products" || has(g.scopes, "products.read")),
+  return (graph ? graphTools : registry).filter((t) =>
+    toolScopes(t).every((scope) => has(g.scopes, scope)),
   );
 }
 function prepare(s: Store, kind: string, args: Record<string, unknown>) {

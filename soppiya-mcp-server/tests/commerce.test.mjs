@@ -304,6 +304,21 @@ const data = {
     }),
   },
   Orders: { orders: conn(order) },
+  ProductSales: {
+    store: { ...store, timezone: { name: "Asia/Dhaka" } },
+    orders: {
+      totalCount: 1,
+      ...conn({
+        ...order,
+        status: "confirmed",
+        total: 20,
+        createdAt: "1797842324592",
+        line_items: [
+          { quantity: 2, line_total: 20, product_title: "Boot", product },
+        ],
+      }),
+    },
+  },
   OrderSummary: { order },
   Shipments: {
     orderFulfillments: conn({
@@ -547,7 +562,7 @@ test(
     for (const tool of graphTools)
       await reader.run(tool.name, samples[tool.name] ?? {});
     const documents = new Set(calls.map((c) => c.query));
-    assert.equal(documents.size, 15); // Product listing and search share a variable-driven document.
+    assert.equal(documents.size, 16); // Product listing and search share a variable-driven document.
     for (const query of documents)
       assert.deepEqual(
         validate(schema, parse(query)).map((e) => e.message),

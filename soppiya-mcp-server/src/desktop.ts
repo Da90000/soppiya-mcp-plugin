@@ -51,7 +51,7 @@ export function createDesktopServer(
       )
     : undefined;
   const server = new McpServer(
-    { name: "soppiya-desktop", version: "0.4.0" },
+    { name: "soppiya-desktop", version: "0.5.0" },
     {
       instructions: [
         meta
@@ -125,10 +125,15 @@ export function createDesktopServer(
                       code: "GRAPH_UNAVAILABLE",
                       message: "Could not complete the Graph request.",
                     };
+          const reportingError =
+            tool.name === "get_product_sales_report" &&
+            e instanceof GraphError &&
+            ["REPORT_LIMIT", "REPORT_ZONE", "INVALID_INPUT"].includes(code);
           value = {
             ok: false,
-            error:
-              e instanceof SeoWriteError && e.httpStatus
+            error: reportingError
+              ? { code, message: e.message }
+              : e instanceof SeoWriteError && e.httpStatus
                 ? { ...error, httpStatus: e.httpStatus }
                 : error,
           };
